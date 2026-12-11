@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ProyectaLab — Evaluación de Talento por Competencias</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    :root {
+      --bg: #0F172A; --card: #1E293B; --deep: #0B132B; --text: #F8FAFC;
+      --sec: #94A3B8; --border: #334155; --primary: #0D9488; --accent: #6366F1;
+      --success: #10B981; --warning: #F59E0B; --danger: #EF4444;
+    }
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: var(--bg); color: var(--text); }
+    .b-border { border-color: var(--border); }
+    .bg-card { background-color: var(--card); }
+    .bg-deep { background-color: var(--deep); }
+    .c-text { color: var(--text); }
+    .c-sec { color: var(--sec); }
+    .c-pri { color: var(--primary); }
+    .c-acc { color: var(--accent); }
+    .btn { display: inline-flex; align-items: center; justify-content: center; font-weight: 600;
+      border-radius: 0.75rem; padding: 0.625rem 1.25rem; transition: all 0.2s; cursor: pointer; border: none; }
+    .btn-sm { padding: 0.4rem 0.85rem; font-size: 0.875rem; }
+    .btn-xs { padding: 0.25rem 0.5rem; font-size: 0.75rem; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary:hover { opacity: 0.9; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-accent:hover { opacity: 0.9; }
+    .btn-outline { border: 1px solid var(--border); color: var(--text); background: transparent; }
+    .btn-outline:hover { background: var(--deep); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .input-field { width: 100%; background: var(--deep); border: 1px solid var(--border);
+      color: var(--text); border-radius: 0.75rem; padding: 0.625rem 0.875rem; font-size: 0.875rem; outline: none; }
+    .input-field:focus { border-color: var(--primary); }
+    .input-sm { padding: 0.35rem 0.6rem; font-size: 0.75rem; border-radius: 0.5rem; }
+    .tab-btn { padding: 0.85rem 1.2rem; font-weight: 600; font-size: 0.875rem; color: var(--sec);
+      border-bottom: 2px solid transparent; transition: all 0.2s; white-space: nowrap; background: none; }
+    .tab-btn.active { color: var(--primary); border-bottom-color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .badge-status { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.25rem 0.65rem;
+      border-radius: 0.5rem; font-size: 0.75rem; font-weight: 700; }
+    .badge-verified { background: rgba(16,185,129,0.15); color: var(--success); border: 1px solid var(--success); }
+    .badge-review { background: rgba(245,158,11,0.15); color: var(--warning); border: 1px solid var(--warning); }
+    .badge-rejected { background: rgba(239,68,68,0.15); color: var(--danger); border: 1px solid var(--danger); }
+    .badge-neutral { background: rgba(148,163,184,0.15); color: var(--sec); border: 1px solid var(--border); }
+    #toast-container { position: fixed; bottom: 1.5rem; right: 1.5rem; z-index: 9999;
+      display: flex; flex-direction: column; gap: 0.5rem; }
+    .toast { padding: 0.75rem 1.25rem; border-radius: 0.75rem; background: var(--card);
+      border: 1px solid var(--border); color: var(--text); font-size: 0.875rem;
+      box-shadow: 0 10px 15px -3px rgba(0,0,0,0.3); }
+    .toast-success { border-color: var(--success); }
+    .toast-error { border-color: var(--danger); }
+    .toast-info { border-color: var(--accent); }
+    .q-card { background: var(--card); border: 1px solid var(--border); border-radius: 0.75rem; padding: 1rem; }
+    .progress-bar { height: 4px; background: var(--deep); border-radius: 2px; overflow: hidden; }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.3s; }
+    .lock-screen { display: flex; flex-direction: column; align-items: center; justify-content: center;
+      padding: 3rem 1.5rem; text-align: center; gap: 1rem; }
+    .lock-screen.hidden { display: none !important; }
+    .timer-box { display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.25rem 0.7rem;
+      border-radius: 0.5rem; background: var(--deep); border: 1px solid var(--border);
+      font-family: monospace; font-size: 0.8rem; font-weight: 700; }
+    .draft-banner { background: rgba(99,102,241,0.12); border: 1px solid var(--accent);
+      border-radius: 0.75rem; padding: 0.75rem 1rem; display: flex; align-items: center;
+      justify-content: space-between; gap: 1rem; }
+    .filter-bar { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+    .filter-bar .input-field { flex: 1; min-width: 180px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <div id="toast-container"></div>
+
+  <header class="bg-card border-b b-border px-6 py-3 flex justify-between items-center sticky top-0 z-50">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-teal-600 flex items-center justify-center font-black text-white text-lg">P</div>
+      <div>
+        <h1 class="font-extrabold text-base tracking-tight c-text">ProyectaLab</h1>
+        <p class="text-[11px] c-sec">Evaluación adaptativa por competencias con IA</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="ai-status-badge" class="badge-status badge-neutral" title="Estado de conexión con servidor IA">
+        <i class="fas fa-circle text-[8px]"></i> Respaldo local
+      </span>
+      <span id="mode-badge" class="badge-status badge-review">Modo candidato</span>
+      <button onclick="toggleMode()" class="btn btn-outline btn-xs">
+        <i class="fas fa-user-shield mr-1"></i> <span id="mode-btn-label">Entrar como evaluador</span>
+      </button>
+    </div>
+  </header>
+
+  <div class="bg-card border-b b-border px-6 flex gap-2 overflow-x-auto">
+    <button class="tab-btn active" data-tab="tab-test" onclick="switchTab(this)">
+      <i class="fas fa-clipboard-check mr-2"></i>Prueba
+    </button>
+    <button class="tab-btn" data-tab="tab-results" onclick="switchTab(this)">
+      <i class="fas fa-chart-simple mr-2"></i>Resultados
+    </button>
+    <button class="tab-btn" data-tab="tab-profile" onclick="switchTab(this)">
+      <i class="fas fa-id-card mr-2"></i>Mi Perfil
+    </button>
+    <button class="tab-btn" data-tab="tab-about" onclick="switchTab(this)">
+      <i class="fas fa-circle-info mr-2"></i>Cómo funciona
+    </button>
+  </div>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto">
+
+    <div id="tab-test" class="tab-panel active p-6 space-y-6">
+      <div id="draft-banner" class="draft-banner hidden">
+        <div class="text-xs c-text">
+          <i class="fas fa-history c-acc mr-1"></i>
+          <strong>Borrador restaurado.</strong> Continúa donde lo dejaste.
+        </div>
+        <button onclick="discardDraft()" class="btn btn-outline btn-xs">Descartar</button>
+      </div>
+
+      <div class="bg-deep p-6 rounded-2xl border b-border space-y-2">
+        <h2 class="text-lg font-extrabold c-text">Evaluación Situacional de Competencias</h2>
+        <p class="text-xs c-sec">
+          <span id="question-count-label">8</span> situaciones reales del puesto (<span id="role-label">Atención al Cliente</span>).
+          Se evalúa criterio, resolución y comunicación en escenarios abiertos.
+        </p>
+      </div>
+
+      <div id="test-identify" class="bg-card p-6 rounded-2xl border b-border space-y-4">
+        <h3 class="text-sm font-bold c-text"><i class="fas fa-user mr-2 c-pri"></i>Configuración e Identificación</h3>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="test-name" class="text-xs font-bold c-text block mb-1">Nombre completo *</label>
+            <input id="test-name" type="text" class="input-field" placeholder="Tu nombre">
+          </div>
+          <div>
+            <label for="test-id" class="text-xs font-bold c-text block mb-1">Cédula / Documento *</label>
+            <input id="test-id" type="text" class="input-field" placeholder="V-12345678">
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="test-role" class="text-xs font-bold c-text block mb-1">Rol / Área a evaluar</label>
+            <select id="test-role" class="input-field" onchange="updateRoleLabel()">
+              <option value="Atención al Cliente">Atención al Cliente</option>
+              <option value="Ventas y Negociación">Ventas y Negociación</option>
+              <option value="Soporte Técnico">Soporte Técnico</option>
+              <option value="Operaciones y Logística">Operaciones y Logística</option>
+            </select>
+          </div>
+          <div>
+            <label for="test-email" class="text-xs font-bold c-text block mb-1">Correo (opcional)</label>
+            <input id="test-email" type="email" class="input-field" placeholder="tu@correo.com">
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="startTest()" class="btn btn-primary w-full sm:w-auto">
+            Comenzar prueba <i class="fas fa-arrow-right ml-2"></i>
+          </button>
+          <button type="button" id="btn-gen-questions" onclick="generateQuestionsWithAI(8)" class="btn btn-accent btn-sm">
+            <i class="fas fa-wand-magic-sparkles mr-1.5"></i> Generar 8 preguntas con IA
+          </button>
+          <button type="button" onclick="checkServerHealth()" class="btn btn-outline btn-sm">
+            <i class="fas fa-plug mr-1.5"></i> Probar servidor
+          </button>
+        </div>
+      </div>
+
+      <div id="test-runner" class="hidden space-y-4">
+        <div class="bg-card p-4 rounded-xl border b-border space-y-2 sticky top-[57px] z-40">
+          <div class="flex justify-between items-center text-xs flex-wrap gap-2">
+            <span class="font-bold c-text" id="progress-label">Progreso: 0%</span>
+            <div class="flex items-center gap-2">
+              <span class="c-sec" id="progress-count">0 de 8 respondidas</span>
+              <span class="timer-box" id="test-timer"><i class="fas fa-clock"></i> <span id="timer-text">00:00</span></span>
+            </div>
+          </div>
+          <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+        </div>
+        <form id="test-form" onsubmit="submitTest(event)" class="space-y-4"></form>
+        <button type="button" id="btn-submit-test" onclick="submitTest()" class="btn btn-primary w-full">
+          <i class="fas fa-paper-plane mr-2"></i> Enviar y analizar prueba
+        </button>
+      </div>
+
+      <div id="test-done" class="hidden bg-card p-8 rounded-2xl border b-border text-center space-y-3">
+        <i class="fas fa-check-circle text-5xl text-emerald-400"></i>
+        <h3 class="font-bold text-lg c-text">Prueba enviada</h3>
+        <p class="text-xs c-sec max-w-md mx-auto">
+          Tus respuestas quedaron registradas y analizadas para revisión del evaluador.
+        </p>
+        <p class="text-xs c-sec" id="test-done-duration"></p>
+        <div class="flex flex-wrap justify-center gap-2">
+          <button onclick="copyMyTest()" class="btn btn-outline btn-sm">
+            <i class="fas fa-copy mr-1.5"></i> Copiar mis respuestas
+          </button>
+          <button onclick="resetTest()" class="btn btn-primary btn-sm">
+            <i class="fas fa-redo mr-1.5"></i> Hacer otra prueba
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div id="tab-results" class="tab-panel p-6 space-y-6">
+      <div id="results-lock" class="bg-card rounded-2xl border b-border lock-screen">
+        <i class="fas fa-lock text-4xl c-sec"></i>
+        <div>
+          <h3 class="font-bold c-text">Acceso de evaluador</h3>
+          <p class="text-xs c-sec mt-1 max-w-sm mx-auto">
+            Los resultados solo se muestran en modo evaluador. Actívalo desde el botón superior.
+          </p>
+        </div>
+        <button onclick="toggleMode()" class="btn btn-primary btn-sm">
+          <i class="fas fa-user-shield mr-1.5"></i> Entrar como evaluador
+        </button>
+      </div>
+
+      <div id="results-panel" class="hidden space-y-6">
+        <div class="bg-deep p-5 rounded-2xl border b-border space-y-3">
+          <div class="flex justify-between items-center flex-wrap gap-3">
+            <div>
+              <h2 class="text-base font-extrabold c-text"><i class="fas fa-chart-simple c-pri mr-2"></i>Panel del evaluador</h2>
+              <p class="text-xs c-sec" id="results-subtitle">Sin pruebas registradas.</p>
+            </div>
+          </div>
+
+          <div class="filter-bar">
+            <input id="results-search" type="text" class="input-field input-sm" placeholder="Buscar por nombre o cédula..." oninput="renderResults()">
+            <select id="results-filter" class="input-field input-sm" onchange="renderResults()">
+              <option value="">Todos los niveles</option>
+              <option value="solid">Sólida (70+)</option>
+              <option value="partial">Parcial (45-69)</option>
+              <option value="weak">Débil (menos de 45)</option>
+            </select>
+          </div>
+
+          <div class="flex gap-2 flex-wrap">
+            <button onclick="exportAllCSV()" class="btn btn-outline btn-xs"><i class="fas fa-file-csv mr-1.5"></i> CSV</button>
+            <button onclick="exportAllJSON()" class="btn btn-outline btn-xs"><i class="fas fa-file-code mr-1.5"></i> JSON</button>
+            <button onclick="clearAllTests()" class="btn btn-outline btn-xs text-rose-400 border-rose-500/30"><i class="fas fa-bomb mr-1.5"></i> Borrar todo</button>
+          </div>
+        </div>
+        <div id="results-list" class="space-y-4"></div>
+      </div>
+    </div>
+
+    <div id="tab-profile" class="tab-panel p-6 space-y-6">
+      <div class="bg-deep p-6 rounded-2xl border b-border space-y-4">
+        <h2 class="text-base font-extrabold c-text"><i class="fas fa-id-card c-pri mr-2"></i>Mi Perfil</h2>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="prof-name" class="text-xs font-bold c-text block mb-1">Nombre</label>
+            <input id="prof-name" type="text" class="input-field" placeholder="Tu nombre">
+          </div>
+          <div>
+            <label for="prof-id" class="text-xs font-bold c-text block mb-1">Cédula / Documento</label>
+            <input id="prof-id" type="text" class="input-field" placeholder="V-12345678">
+          </div>
+          <div>
+            <label for="prof-area" class="text-xs font-bold c-text block mb-1">Área / Especialidad</label>
+            <input id="prof-area" type="text" class="input-field" placeholder="Ej: Atención al cliente">
+          </div>
+        </div>
+        <div>
+          <label for="prof-bio" class="text-xs font-bold c-text block mb-1">Presentación breve</label>
+          <textarea id="prof-bio" rows="3" class="input-field" placeholder="Qué sabes hacer y qué buscas."></textarea>
+        </div>
+        <button onclick="saveProfile()" class="btn btn-primary btn-sm">
+          <i class="fas fa-save mr-1.5"></i> Guardar perfil
+        </button>
+      </div>
+    </div>
+
+    <div id="tab-about" class="tab-panel p-6 space-y-4">
+      <div class="bg-deep p-6 rounded-2xl border b-border space-y-4">
+        <h2 class="text-base font-extrabold c-text">Arquitectura Cliente-Servidor con Respaldo Local</h2>
+        <div class="space-y-3 text-xs c-sec leading-relaxed">
+          <p><strong class="c-text">1. Generación adaptativa en servidor.</strong>
+          La app solicita escenarios según el rol elegido al backend (<code>/api/generar-preguntas</code>), evitando respuestas de memoria y manteniendo la clave de IA protegida en el servidor.</p>
+          <p><strong class="c-text">2. Análisis de respuestas abiertas.</strong>
+          Al enviar la prueba, cada respuesta se envía a <code>/api/evaluar-respuesta</code> para obtener un análisis de criterio, fortalezas, riesgos y puntaje orientativo.</p>
+          <p><strong class="c-text">3. Respaldo local automático.</strong>
+          Si el servidor está apagado o no hay red durante una demostración, ProyectaLab pasa automáticamente a su motor local en JavaScript sin interrumpir la prueba.</p>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+  <footer class="border-t b-border px-6 py-4 text-center text-[11px] c-sec">
+    ProyectaLab v4 · Servidor Web + Backend IA con respaldo local
+  </footer>
+
+  <script>
+    // Cadena vacía ("") para apuntar al mismo servidor que sirve este HTML
+    const API_BASE_URL = "";
+    const API_TIMEOUT_MS = 12000;
+
+    const SCENARIO_TEMPLATES = [
+      {
+        situation: "un cliente contacta molesto porque su pedido llegó incompleto o dañado",
+        ask: "Escribe exactamente qué le respondes en los primeros 30 segundos y qué paso das a continuación.",
+        good: "Se disculpa, valida la molestia, pide un dato clave y ofrece solución concreta.",
+        bad: "Culpa al cliente o al envío, se pone a la defensiva o promete cosas imposibles.",
+        baseSignals: [
+          { label: "Se disculpa", re: "\\b(disculp|perd[oó]n|lamento|siento)\\w*", flags: "i", weight: 2 },
+          { label: "Reconoce la molestia", re: "\\b(entiendo|comprendo|molestia|inconveniente)\\w*", flags: "i", weight: 1 },
+          { label: "Ofrece solución", re: "\\b(reemplaz|reembols|devoluc|reponer|solucion|resolver|enviar[eé])\\w*", flags: "i", weight: 3 },
+          { label: "Culpa al cliente", re: "\\b(por su culpa|culpa suya|usted no)\\b", flags: "i", weight: -3 }
+        ]
+      },
+      {
+        situation: "se presenta un desacuerdo sobre condiciones, plazos o alcance del servicio",
+        ask: "¿Cómo respondes, qué información verificas y qué propuesta haces?",
+        good: "Escucha, aclara hechos con calma, verifica datos y propone salida viable.",
+        bad: "Discute, impone sin explicar o deja el caso sin seguimiento.",
+        baseSignals: [
+          { label: "Aclara con calma", re: "\\b(aclar|verific|revis|explic|propongo)\\w*", flags: "i", weight: 2 },
+          { label: "Ofrece solución", re: "\\b(alternativa|opci[oó]n|acuerdo|solucion|resolver)\\w*", flags: "i", weight: 3 },
+          { label: "Tono defensivo", re: "\\b(no es mi culpa|yo no dije|problema suyo)\\b", flags: "i", weight: -3 }
+        ]
+      }
+    ];
+
+    const CHANNELS = ["por llamada telefónica", "por chat en vivo", "por correo o mensajería"];
+    const TONES = ["con tono alterado", "con prisa", "mostrando frustración"];
+
+    const STORAGE_KEY = "proyectalab_tests";
+    const DRAFT_KEY = "proyectalab_draft";
+    const PROFILE_KEY = "proyectalab_profile";
+    const EVAL_KEY = "proyectalab_evaluator";
+    const EVAL_PASSWORD = "proyectalab2026";
+
+    let evaluatorMode = false;
+    let currentRecord = null;
+    let activeQuestions = [];
+    let timerInterval = null;
+    let timerStartMs = 0;
+    let serverOnline = false;
+
+    function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str == null ? "" : String(str);
+      return div.innerHTML;
+    }
+    function showToast(message, type = "info") {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "toast toast-" + type;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => toast.remove(), 3200);
+    }
+    function formatDuration(seconds) {
+      if (seconds == null || isNaN(seconds)) return "—";
+      seconds = Math.round(seconds);
+      if (seconds < 60) return seconds + "s";
+      return Math.floor(seconds / 60) + "m " + (seconds % 60) + "s";
+    }
+    function pad2(n) { return String(n).padStart(2, "0"); }
+
+    function setServerBadge(online) {
+      serverOnline = online;
+      const badge = document.getElementById("ai-status-badge");
+      if (!badge) return;
+      if (online) {
+        badge.className = "badge-status badge-verified";
+        badge.innerHTML = '<i class="fas fa-circle text-[8px]"></i> IA Servidor lista';
+      } else {
+        badge.className = "badge-status badge-neutral";
+        badge.innerHTML = '<i class="fas fa-circle text-[8px]"></i> Respaldo local';
+      }
+    }
+
+    async function fetchWithTimeout(url, options = {}) {
+      const controller = new AbortController();
+      const id = setTimeout(() => controller.abort(), API_TIMEOUT_MS);
+      try {
+        const res = await fetch(url, { ...options, signal: controller.signal });
+        clearTimeout(id);
+        return res;
+      } catch (err) {
+        clearTimeout(id);
+        throw err;
+      }
+    }
+
+    async function checkServerHealth() {
+      try {
+        const res = await fetchWithTimeout(`${API_BASE_URL}/api/health`);
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        setServerBadge(true);
+        showToast("Servidor IA conectado y listo", "success");
+        return true;
+      } catch (e) {
+        setServerBadge(false);
+        showToast("Servidor no disponible; se usará respaldo local", "info");
+        return false;
+      }
+    }
+
+    function pickRandom(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function generateLocalQuestions(count = 8, role = "Atención al Cliente") {
+      const out = [];
+      for (let i = 0; i < count; i++) {
+        const tpl = pickRandom(SCENARIO_TEMPLATES);
+        const ch = pickRandom(CHANNELS);
+        const tn = pickRandom(TONES);
+        out.push({
+          q: `[${role}] Escenario (${ch}, ${tn}): ${tpl.situation}. ${tpl.ask}`,
+          good: tpl.good,
+          bad: tpl.bad,
+          signals: JSON.parse(JSON.stringify(tpl.baseSignals))
+        });
+      }
+      return out;
+    }
+
+    async function generateQuestionsWithAI(count = 8) {
+      const role = document.getElementById("test-role").value;
+      const btn = document.getElementById("btn-gen-questions");
+      if (btn) btn.disabled = true;
+      try {
+        const res = await fetchWithTimeout(`${API_BASE_URL}/api/generar-preguntas`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ role, count })
+        });
+        if (!res.ok) throw new Error("Respuesta no válida del servidor");
+        const data = await res.json();
+        if (!Array.isArray(data.questions) || !data.questions.length) {
+          throw new Error("Formato de preguntas vacío");
+        }
+        activeQuestions = data.questions;
+        setServerBadge(true);
+        document.getElementById("question-count-label").textContent = activeQuestions.length;
+        showToast(`IA generó ${activeQuestions.length} preguntas para ${role}`, "success");
+      } catch (err) {
+        setServerBadge(false);
+        activeQuestions = generateLocalQuestions(count, role);
+        document.getElementById("question-count-label").textContent = activeQuestions.length;
+        showToast("Respaldo local: preguntas generadas sin conexión al servidor", "info");
+      } finally {
+        if (btn) btn.disabled = false;
+      }
+    }
+
+    function analyzeAnswerLocal(text, question) {
+      const clean = (text || "").trim();
+      if (!clean) return { score: 0, found: [], missing: ["Sin respuesta"], feedback: "No se ingresó respuesta." };
+      let maxPos = 0, posFound = 0, negFound = 0;
+      const found = [], missing = [];
+      (question.signals || []).forEach(sig => {
+        if (sig.weight > 0) maxPos += sig.weight;
+        let matched = false;
+        try { matched = new RegExp(sig.re, sig.flags || "i").test(clean); } catch (e) {}
+        if (matched) {
+          found.push({ label: sig.label, weight: sig.weight });
+          if (sig.weight > 0) posFound += sig.weight;
+          else negFound += sig.weight;
+        } else if (sig.weight > 0) {
+          missing.push(sig.label);
+        }
+      });
+      const base = maxPos > 0 ? (posFound / maxPos) * 100 : 50;
+      const score = Math.max(0, Math.min(100, Math.round(base + negFound * 12)));
+      return {
+        score,
+        found,
+        missing,
+        feedback: "Evaluación local de respaldo basada en criterios observables de la respuesta."
+      };
+    }
+
+    async function analyzeAnswerWithAI(text, question, role) {
+      try {
+        const res = await fetchWithTimeout(`${API_BASE_URL}/api/evaluar-respuesta`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            role,
+            question: question.q,
+            goodCriteria: question.good,
+            badCriteria: question.bad,
+            answer: text
+          })
+        });
+        if (!res.ok) throw new Error("Error en evaluación IA");
+        const data = await res.json();
+        setServerBadge(true);
+        return {
+          score: Math.max(0, Math.min(100, Number(data.score ?? 50))),
+          found: Array.isArray(data.strengths) ? data.strengths.map(s => ({ label: s, weight: 2 })) : [],
+          missing: Array.isArray(data.gaps) ? data.gaps : [],
+          feedback: data.feedback || ""
+        };
+      } catch (e) {
+        setServerBadge(false);
+        return analyzeAnswerLocal(text, question);
+      }
+    }
+
+    function updateRoleLabel() {
+      const role = document.getElementById("test-role").value;
+      document.getElementById("role-label").textContent = role;
+    }
+
+    function loadTests() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]"); } catch (e) { return []; }
+    }
+    function saveTests(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+    }
+
+    function switchTab(btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(btn.dataset.tab).classList.add("active");
+      if (btn.dataset.tab === "tab-results") renderResults();
+    }
+
+    function toggleMode() {
+      if (evaluatorMode) {
+        evaluatorMode = false;
+        sessionStorage.removeItem(EVAL_KEY);
+        updateModeUI();
+        return;
+      }
+      const pass = prompt("Clave de evaluador:");
+      if (pass !== EVAL_PASSWORD) { showToast("Clave incorrecta", "error"); return; }
+      evaluatorMode = true;
+      sessionStorage.setItem(EVAL_KEY, "1");
+      updateModeUI();
+    }
+
+    function updateModeUI() {
+      document.getElementById("mode-badge").textContent = evaluatorMode ? "Modo evaluador" : "Modo candidato";
+      document.getElementById("mode-btn-label").textContent = evaluatorMode ? "Salir de evaluador" : "Entrar como evaluador";
+      document.getElementById("results-lock").classList.toggle("hidden", evaluatorMode);
+      document.getElementById("results-panel").classList.toggle("hidden", !evaluatorMode);
+      if (evaluatorMode) renderResults();
+    }
+
+    function startTest() {
+      const name = document.getElementById("test-name").value.trim();
+      const id = document.getElementById("test-id").value.trim();
+      const role = document.getElementById("test-role").value;
+      if (!name || !id) { showToast("Nombre y documento obligatorios", "error"); return; }
+      if (!activeQuestions.length) activeQuestions = generateLocalQuestions(8, role);
+
+      currentRecord = {
+        id: uid(), name, id, role,
+        email: document.getElementById("test-email").value.trim(),
+        startedAt: new Date().toISOString(),
+        answers: [],
+        finishedAt: null,
+        duration: null
+      };
+
+      document.getElementById("test-form").innerHTML = activeQuestions.map((item, i) => `
+        <div class="q-card space-y-2">
+          <label class="text-xs font-bold c-text block"><span class="c-pri">${i + 1}.</span> ${escapeHtml(item.q)}</label>
+          <textarea name="q${i}" rows="3" class="input-field" oninput="updateProgress(); saveDraft();"></textarea>
+        </div>`).join("");
+
+      document.getElementById("test-identify").classList.add("hidden");
+      document.getElementById("test-runner").classList.remove("hidden");
+      timerStartMs = Date.now();
+      clearInterval(timerInterval);
+      timerInterval = setInterval(updateTimer, 1000);
+      updateTimer();
+      updateProgress();
+    }
+
+    function updateTimer() {
+      const elapsed = Math.floor((Date.now() - timerStartMs) / 1000);
+      document.getElementById("timer-text").textContent = pad2(Math.floor(elapsed / 60)) + ":" + pad2(elapsed % 60);
+    }
+
+    function updateProgress() {
+      const areas = document.querySelectorAll("#test-form textarea");
+      let filled = 0;
+      areas.forEach(a => { if (a.value.trim()) filled++; });
+      const total = areas.length || 1;
+      const pct = Math.round((filled / total) * 100);
+      document.getElementById("progress-count").textContent = `${filled} de ${total} respondidas`;
+      document.getElementById("progress-fill").style.width = pct + "%";
+      document.getElementById("progress-label").textContent = `Progreso: ${pct}%`;
+    }
+
+    function saveDraft() {
+      if (!currentRecord) return;
+      const answers = [...document.querySelectorAll("#test-form textarea")].map(a => a.value);
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({ ...currentRecord, answers, questions: activeQuestions }));
+    }
+
+    function restoreDraft() {
+      try {
+        const raw = sessionStorage.getItem(DRAFT_KEY);
+        if (!raw) return false;
+        const d = JSON.parse(raw);
+        if (!d.answers || !d.answers.length) return false;
+        if (Array.isArray(d.questions) && d.questions.length) activeQuestions = d.questions;
+        document.getElementById("test-name").value = d.name || "";
+        document.getElementById("test-id").value = d.id || "";
+        document.getElementById("question-count-label").textContent = activeQuestions.length;
+        document.getElementById("draft-banner").classList.remove("hidden");
+        return true;
+      } catch (e) { return false; }
+    }
+
+    function discardDraft() {
+      sessionStorage.removeItem(DRAFT_KEY);
+      document.getElementById("draft-banner").classList.add("hidden");
+      document.getElementById("question-count-label").textContent = activeQuestions.length;
+    }
+
+    async function submitTest(e) {
+      if (e && e.preventDefault) e.preventDefault();
+      if (!currentRecord) return;
+      const areas = [...document.querySelectorAll("#test-form textarea")];
+      if (areas.some(a => !a.value.trim())) { showToast("Completa todas las respuestas", "error"); return; }
+
+      const submitBtn = document.getElementById("btn-submit-test");
+      if (submitBtn) submitBtn.disabled = true;
+      showToast("Analizando respuestas...", "info");
+
+      const evaluated = [];
+      for (let i = 0; i < areas.length; i++) {
+        const ansText = areas[i].value.trim();
+        const qObj = activeQuestions[i];
+        const res = await analyzeAnswerWithAI(ansText, qObj, currentRecord.role);
+        evaluated.push({
+          question: qObj.q,
+          answer: ansText,
+          autoScore: res.score,
+          signals: res.found,
+          missing: res.missing,
+          feedback: res.feedback
+        });
+      }
+
+      const duration = Math.round((Date.now() - timerStartMs) / 1000);
+      currentRecord.answers = evaluated;
+      currentRecord.finishedAt = new Date().toISOString();
+      currentRecord.duration = duration;
+
+      const list = loadTests();
+      list.unshift(currentRecord);
+      saveTests(list);
+      sessionStorage.removeItem(DRAFT_KEY);
+      clearInterval(timerInterval);
+
+      if (submitBtn) submitBtn.disabled = false;
+      document.getElementById("test-runner").classList.add("hidden");
+      document.getElementById("test-done").classList.remove("hidden");
+      document.getElementById("test-done-duration").textContent = "Duración: " + formatDuration(duration);
+    }
+
+    function resetTest() {
+      currentRecord = null;
+      document.getElementById("test-done").classList.add("hidden");
+      document.getElementById("test-identify").classList.remove("hidden");
+      document.getElementById("question-count-label").textContent = activeQuestions.length;
+    }
+
+    function copyMyTest() {
+      const rec = currentRecord || loadTests()[0];
+      if (!rec) return;
+      navigator.clipboard.writeText(JSON.stringify(rec, null, 2)).then(() => showToast("Copiado", "success"));
+    }
+
+    function calcTotal(record) {
+      if (!record.answers || !record.answers.length) return 0;
+      return Math.round(record.answers.reduce((acc, a) => acc + (a.autoScore ?? 0), 0) / record.answers.length);
+    }
+
+    function renderResults() {
+      if (!evaluatorMode) return;
+      const all = loadTests();
+      const q = (document.getElementById("results-search")?.value || "").toLowerCase().trim();
+      const lvl = document.getElementById("results-filter")?.value || "";
+      const filtered = all.filter(r => {
+        const total = calcTotal(r);
+        const matchText = !q || (r.name || "").toLowerCase().includes(q) || (r.id || "").toLowerCase().includes(q);
+        const matchLvl = !lvl ||
+          (lvl === "solid" && total >= 70) ||
+          (lvl === "partial" && total >= 45 && total < 70) ||
+          (lvl === "weak" && total < 45);
+        return matchText && matchLvl;
+      });
+
+      document.getElementById("results-subtitle").textContent = `${filtered.length} de ${all.length} prueba(s).`;
+      const container = document.getElementById("results-list");
+      if (!filtered.length) {
+        container.innerHTML = '<p class="text-xs c-sec">Sin resultados para mostrar.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(r => {
+        const total = calcTotal(r);
+        return `<div class="q-card space-y-3">
+          <div class="flex justify-between items-center flex-wrap gap-2">
+            <div>
+              <strong>${escapeHtml(r.name)}</strong> <span class="text-xs c-sec">(${escapeHtml(r.id)} · ${escapeHtml(r.role || "General")})</span>
+            </div>
+            <span class="badge-status badge-verified">${total}/100</span>
+          </div>
+          <p class="text-[11px] c-sec">${new Date(r.finishedAt).toLocaleString("es-VE")} · ${formatDuration(r.duration)}</p>
+          <div class="space-y-2">
+            ${(r.answers || []).map((a, idx) => `
+              <div class="bg-deep p-3 rounded-lg border b-border text-xs space-y-1">
+                <div class="font-bold c-text">${idx + 1}. ${escapeHtml(a.question)}</div>
+                <div class="c-sec">Respuesta: "${escapeHtml(a.answer)}"</div>
+                ${a.feedback ? `<div class="c-pri">Análisis IA: ${escapeHtml(a.feedback)}</div>` : ""}
+                <div>Puntaje sugerido: <strong>${a.autoScore ?? 0}/100</strong></div>
+              </div>
+            `).join("")}
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    function saveProfile() {
+      localStorage.setItem(PROFILE_KEY, JSON.stringify({
+        name: document.getElementById("prof-name").value.trim(),
+        id: document.getElementById("prof-id").value.trim(),
+        area: document.getElementById("prof-area").value.trim(),
+        bio: document.getElementById("prof-bio").value.trim()
+      }));
+      showToast("Perfil guardado", "success");
+    }
+
+    function exportAllCSV() {
+      const list = loadTests();
+      if (!list.length) return;
+      const csv = "Nombre,Documento,Rol,Puntaje\n" + list.map(r => `"${r.name}","${r.id}","${r.role || ""}",${calcTotal(r)}`).join("\n");
+      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "proyectalab_resultados.csv"; a.click();
+    }
+
+    function exportAllJSON() {
+      const blob = new Blob([JSON.stringify(loadTests(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "proyectalab_resultados.json"; a.click();
+    }
+
+    function clearAllTests() {
+      localStorage.removeItem(STORAGE_KEY);
+      renderResults();
+      showToast("Registros eliminados", "info");
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      activeQuestions = generateLocalQuestions(8, document.getElementById("test-role").value);
+      document.getElementById("question-count-label").textContent = activeQuestions.length;
+      evaluatorMode = sessionStorage.getItem(EVAL_KEY) === "1";
+      updateModeUI();
+      restoreDraft();
+      checkServerHealth();
+    });
+  </script>
+</body>
+</html>
